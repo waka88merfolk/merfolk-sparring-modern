@@ -151,7 +151,7 @@ kbd{opacity:.5;border-radius:2px}
 <script>
 (()=>{
 const PHONE=0;
-const VER='5080bff3cd';
+const VER='6cae65db8a';
 const SRC0=(document.currentScript&&document.currentScript.textContent)||[...document.scripts].map(s=>s.textContent).find(t=>t.includes('CORE'+'>*/'))||'';
 // マーフォーク側の自作の図形
 const eye=(x,y,r=2)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#12233a"/>`;
@@ -1607,7 +1607,7 @@ function mk(k,o){return{id:UID++,k,ok:k,o,c:o,z:'lib',tap:false,sick:true,stun:0
 function newGame(seed,decks,first){UID=1;const G={rnd:rngOf(seed),seed,turn:0,act:first,first,step:'',stack:[],trig:[],log:[],over:0,win:-1,P:[],sid:1,lead:null};
  for(let i=0;i<2;i++){const p={i,life:20,lib:[],hand:[],gy:[],ex:[],bf:[],land:0,lost:0,left:0,drew:0,emb:0,mull:0,seen:{},t:0,unk:0,paper:0};for(const k in decks[i])for(let n=0;n<decks[i][k];n++)p.lib.push(mk(k,i));G.P.push(p);shuf(G,p)}return G}
 function shuf(G,p){for(const c of G.P&&G.P[1-p.i]?G.P[1-p.i].bf:[])if(c.k==='COS'&&!c.noab)G.trig.push({c:c.c,n:'コーシの誘発(+1/+1カウンター)',src:c,k:'COS',run:function*(){if(c.z==='bf')c.p1=(c.p1||0)+1}});const a=p.lib;for(let i=a.length-1;i>0;i--){const j=Math.floor(G.rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}}
-const df=c=>D[c.k],nm=c=>df(c).s,has=(c,t)=>df(c).t.includes(t)||t==='A'&&!!c.gol;
+const df=c=>D[c.k],nm=c=>df(c).s,has=(c,t)=>df(c).t.includes(t)||t==='A'&&!!(c.gol||c.aft);
 const say=(G,who,t,x)=>{G.log.push({turn:G.turn,act:G.act,who,t,...x})};
 // 墓地のカード・タイプの種類数
 const types=a=>{const s=new Set();for(const c of a)for(const t of D[c.ok].t)s.add(t);return s.size};
@@ -2158,7 +2158,7 @@ const lkP=(G,i,c,co)=>{const l=c.lock;c.lock=1;const r=canPay(G,i,co);c.lock=l;r
 const yawOn=(G,c)=>isCre(G,c)&&!c.noab&&(c.k==='YAW'||c.p1>0&&G.P[c.c].bf.some(x=>x.k==='CAU'&&x.exk&&x.exk.includes('YAW')));
 function actsV(G,i,p,R,main){const ct=ctmOn(G);for(const c of p.bf){if(c.noab)continue;
   if(c.k==='STE'&&!ct)R.push({a:'act',id:c.id,k:'STE'});
-  if(main&&c.k==='SAH'&&!c.used){R.push({a:'loy',id:c.id,k:'SAH',m:'+1'});if(c.ctr>=2){if(p.bf.some(x=>x.k==='FEG'&&!x.noab&&isCre(G,x)))R.push({a:'loy',id:c.id,k:'SAH',m:'loop'});if(p.bf.some(x=>x.k==='DS9'||x.k==='OMT'))R.push({a:'loy',id:c.id,k:'SAH',m:'-2'})}}
+  if(main&&c.k==='SAH'&&!c.used){R.push({a:'loy',id:c.id,k:'SAH',m:'+1'});if(c.ctr>=2){if(p.bf.some(x=>x.k==='FEG'&&!x.noab&&isCre(G,x)))R.push({a:'loy',id:c.id,k:'SAH',m:'loop'});if(p.bf.some(x=>x!==c&&(isCre(G,x)||has(x,'A'))))R.push({a:'loy',id:c.id,k:'SAH',m:'-2'})}}
   if(yawOn(G,c)&&!ct&&p.life>1&&p.bf.some(x=>x!==c&&isCre(G,x))&&!R.some(r=>r.k==='YAW'&&r.a==='act'))R.push({a:'act',id:c.id,k:'YAW'});
   if(c.k==='CAU'&&!c.tap&&!rod(G)&&(p.gy.length||G.P[1-i].gy.length))R.push({a:'act',id:c.id,k:'CAU'});
   if(main&&c.k==='GRI'&&!c.used){R.push({a:'loy',id:c.id,k:'GRI',m:'+1'});if(c.ctr>=2)R.push({a:'loy',id:c.id,k:'GRI',m:'-2'});if(c.ctr>=5)R.push({a:'loy',id:c.id,k:'GRI',m:'-5'})}
@@ -2896,7 +2896,7 @@ function* activV(G,i,c,a){const p=G.P[i];const P=(n,k,tg,run)=>{push(G,{kind:'ac
  if(a.k==='STE'){say(G,i,'長老を生け贄にした',{st:1,k:'STE'});yield* move(G,c,'gy');return P('長老の起動(基本土地)','STE',[],function*(){yield* basicFor(G,i)})}
  if(a.a==='loy'&&a.k==='SAH'){c.used=1;if(a.m==='+1'){c.ctr++;say(G,i,'サヒーリの+1',{st:1,k:'SAH',big:1});return P('サヒーリの+1(占術1、1点)','SAH',[],function*(){const z=p.lib[0];if(z){const b=yield{who:i,kind:'yesno',msg:`占術:${nm(z)}を下へ送る?`,k:'SCRY',cs:[z]};if(b){p.lib.shift();p.lib.push(z)}}yield* hurt(G,{pl:1-i},1,i,'サヒーリ')})}
   c.ctr-=2;if(a.m==='loop'){const f=p.bf.find(x=>x.k==='FEG'&&!x.noab&&isCre(G,x));say(G,i,'サヒーリとフェリダーを、このまま何回でも回します',{st:1,k:'SAH',big:1});return P('サヒーリの-2(フェリダーのコピー、ループの宣言)','SAH',[{id:f.id}],function*(){const x=byId(G,f.id);if(!x||x.k!=='FEG'||x.noab){say(G,i,'フェリダーがいないので、ループにならない');return}const n=Math.min(60,G.P[1-i].life+cr(G,1-i).length+5);for(let z=0;z<n;z++){const o=mk('FEG',i);o.z='bf';o.tk=1;o.haste=1;o.enT=G.turn;p.bf.push(o);(G.endU=G.endU||[]).push({x:o,zc:o.zc,k:'SAHx'})}if(c.z==='bf'){c.ctr=3;c.used=1}say(G,i,`速攻のフェリダーが${n}体`,{big:1,k:'FEG'})})}
-  const t=yield* pickT(G,i,'サヒーリでコピーする物',p.bf.filter(x=>x.k==='DS9'||x.k==='OMT').map(x=>({id:x.id})),{k:'SAH'});if(!t){c.used=0;c.ctr+=2;return false}say(G,i,`サヒーリの-2→${tn(G,t)}`,{st:1,k:'SAH',big:1});return P('サヒーリの-2(コピー)','SAH',[t],function*(){const x=byId(G,t.id);if(!x)return;const o=mk(x.k,i);o.z='bf';o.tk=1;o.haste=1;o.enT=G.turn;p.bf.push(o);(G.endU=G.endU||[]).push({x:o,zc:o.zc,k:'SAHx'});say(G,i,`${nm(x)}のコピーを出した`,{big:1,k:x.k});if(x.k==='DS9')G.trig.push(ds9T(G,o,i));else G.trig.push({c:i,n:'オムナスの誘発(1枚引く)',src:o,k:'OMT',run:function*(){yield* draw(G,i,1)}})})}
+  const t=yield* pickT(G,i,'サヒーリでコピーする物',p.bf.filter(x=>x!==c&&(isCre(G,x)||has(x,'A'))&&canTg(G,x,i)).map(x=>({id:x.id})),{k:'SAH'});if(!t){c.used=0;c.ctr+=2;return false}say(G,i,`サヒーリの-2→${tn(G,t)}`,{st:1,k:'SAH',big:1});return P('サヒーリの-2(コピー)','SAH',[t],function*(){const x=byId(G,t.id);if(!x)return;const o=mk(x.k,i);o.tk=1;o.aft=1;if(x.k!=='DS9'&&x.k!=='OMT'){o.z='stack';yield* enter(G,o,i,{cast:0});if(o.z!=='bf')return;o.haste=1;(G.endU=G.endU||[]).push({x:o,zc:o.zc,k:'SAHx'});say(G,i,`${nm(x)}のコピーを出した(アーティファクトでもある)`,{big:1,k:x.k});return}o.z='bf';o.haste=1;o.enT=G.turn;p.bf.push(o);(G.endU=G.endU||[]).push({x:o,zc:o.zc,k:'SAHx'});say(G,i,`${nm(x)}のコピーを出した`,{big:1,k:x.k});if(x.k==='DS9')G.trig.push(ds9T(G,o,i));else G.trig.push({c:i,n:'オムナスの誘発(1枚引く)',src:o,k:'OMT',run:function*(){yield* draw(G,i,1)}})})}
  if(a.k==='YAW'){const O=all(G).filter(x=>isCre(G,x)&&canTg(G,x,i)).map(x=>({id:x.id}));const b=yield{who:i,kind:'target',msg:'ヨーグモス:-1/-1カウンターを置くクリーチャー(無しでもよい)',opts:O,cancel:1,k:'YAWt',src:c};const t=b>=0?O[b]:null,o=p.bf.filter(x=>x!==c&&isCre(G,x));const s=yield{who:i,kind:'pick',msg:'ヨーグモス:生け贄に捧げるクリーチャー',opts:o.map(x=>x.id),cancel:1,k:'YAWs',cs:o};if(s<0)return false;lose(G,i,1);say(G,i,`${nm(o[s])}を生け贄に、ヨーグモスを起動${t?`→${tn(G,t)}`:''}`,{st:1,k:'YAW',big:1});yield* move(G,o[s],'gy');return P('ヨーグモスの起動','YAW',t?[t]:[],function*(){const x=t&&byId(G,t.id);if(t&&!x)return;if(x&&isCre(G,x)){x.p1=(x.p1||0)-1;say(G,i,`${nm(x)}に-1/-1カウンター(${pt(G,x).join('/')})`,{big:1})}yield* draw(G,i,1)})}
  if(a.k==='SPV'){const t=yield* pickT(G,i,'大霊堂:謀議するクリーチャー',p.bf.filter(x=>isCre(G,x)&&canTg(G,x,i)).map(x=>({id:x.id})),{k:'SPV'});if(!t||!pay({B:1}))return false;c.tap=true;say(G,i,`大霊堂を起動→${tn(G,t)}`,{st:1,k:'SPV'});return P('大霊堂の起動(謀議)','SPV',[t],function*(){const n=G.dieT===G.turn?G.dieN:0,x=byId(G,t.id);yield* draw(G,i,n);let k=0;for(let z=0;z<n&&p.hand.length;z++){const h=p.hand.slice(),b=yield{who:i,kind:'pick',msg:`謀議:捨てる札(${z+1}枚目)`,opts:h.map(y=>y.id),k:'LOOT',cs:h};if(!isLand(h[b]))k++;say(G,i,`${nm(h[b])}を捨てた`,{sub:1});yield* move(G,h[b],'gy')}if(x&&k){x.p1=(x.p1||0)+k;say(G,i,`${nm(x)}に+1/+1カウンター${k}個`,{big:1})}})}
  if(a.k==='RWL'){if(!pay({R:1}))return false;c.uT=G.turn;say(G,i,'ルートワラを起動(+2/+0)',{st:1,k:'RWL'});return P('ルートワラの起動','RWL',[],function*(){if(c.z==='bf')c.pt=[c.pt[0]+2,c.pt[1]]})}
@@ -3046,12 +3046,12 @@ const FWS={dimir:-2,azori:-2.4,hogaak:-2,izzet:-2};if(typeof process!=='undefine
 const cvb=(G,c)=>{const[p,h]=pt(G,c);return 1+p*.9+h*.35};
 // ---- 戦闘の計算
 // 戦闘の計算の間だけ使う控え(力・タフネス・値打ち・ブロックできるか)。盤面は動かないので、1回だけ調べる
-let CI=null;const ci=(G,c)=>{let r=CI&&CI.get(c);if(!r){r={p:pow(G,c),t:pt(G,c)[1]-c.dmg,v:cv(G,c),ind:indD(G,c),men:kw(G,c,'men'),tram:kw(G,c,'tram'),b:new Map(),u:new Map()};if(CI)CI.set(c,r)}return r};
+let UNDV=-1;if(typeof process!=='undefined'&&process.env&&process.env.UNDV)UNDV=+process.env.UNDV;let CI=null;const ci=(G,c)=>{let r=CI&&CI.get(c);if(!r){r={p:pow(G,c),t:pt(G,c)[1]-c.dmg,v:cv(G,c),lv:0,ind:indD(G,c),men:kw(G,c,'men'),tram:kw(G,c,'tram'),b:new Map(),u:new Map()};r.lv=D[c.k].und&&!c.noab&&!(c.p1>0)&&!isTok(c)?UNDV:r.v;if(CI)CI.set(c,r)}return r};
 const cbk=(G,b,a,u)=>{if(!CI)return canBlk(G,u?Object.assign(Object.create(b),{tap:false}):b,a);const m=u?ci(G,b).u:ci(G,b).b;let r=m.get(a);if(r===undefined){r=canBlk(G,u&&b.tap?Object.assign(Object.create(b),{tap:false}):b,a);m.set(a,r)}return r};
 function clash(G,atkI,asg,A){// asg:攻撃者ごとのブロックの並び → [通る点, 攻撃側の損, 防御側の損]
  let dmg=0,la=0,lb=0;const dA=[],dB=[];for(let n=0;n<A.length;n++){const a=A[n],bl=asg[n],x=ci(G,a);let p=x.p;if(!bl.length||(bl.length===1&&x.men)){dmg+=p;continue}
-  let bp=0;for(const b of bl)bp+=ci(G,b).p;if(bp>=x.t&&!x.ind){la+=x.v;dA.push(a)}
-  for(const b of bl){const y=ci(G,b);if(p>=y.t){p-=y.t;if(!pro(b,a.c)&&!y.ind){lb+=y.v;dB.push(b)}}else p=0}if(x.tram)dmg+=p}return{dmg,la,lb,dA,dB}}
+  let bp=0;for(const b of bl)bp+=ci(G,b).p;if(bp>=x.t&&!x.ind){la+=x.lv;dA.push(a)}
+  for(const b of bl){const y=ci(G,b);if(p>=y.t){p-=y.t;if(!pro(b,a.c)&&!y.ind){lb+=y.lv;dB.push(b)}}else p=0}if(x.tram)dmg+=p}return{dmg,la,lb,dA,dB}}
 function asgAll(G,A,B,f){const asg=A.map(()=>[]);let n=0;const rec=k=>{if(n>(AI.cap||900))return;if(k===B.length){n++;f(asg);return}rec(k+1);for(let a=0;a<A.length;a++)if(cbk(G,B[k],A[a])){asg[a].push(B[k]);rec(k+1);asg[a].pop()}};rec(0)}
 const wl=(d,l)=>d>=l?600:d*(.42+3.2/Math.max(1,l));
 // 返しのターンに受ける最大の点。untは残って守れる側
@@ -5070,7 +5070,7 @@ function aiCradle(G,q){const me=q.who,p=G.P[me];AI.why=null;const O=q.opts,C=q.c
  return 0}
 
 // ---- 青トロンの頭。ウルザの3種をそろえて、ウギン・エムラクールまで。打ち消しと没入で時間を作る
-const BT={stu:5,poc:1.5,poc4:12,epe:34,emr:60,dvr:14,gbd:2.4,tld:4.4,map:7,map0:3.6,cyo:.6,fw:5.6,mlk:3.2,stx:3.2,sbt:4.6,evk:3,sn:5,chl:6,cap:600,mu:2,kz:.8,kt:.75,dis:3,rush:12,koz:0,hold:0};if(typeof process!=='undefined'&&process.env&&process.env.BTP)Object.assign(BT,JSON.parse(process.env.BTP));
+const BT={stu:5,poc:1.5,poc4:12,epe:34,emr:60,dvr:14,gbd:2.4,tld:4.4,map:7,map0:3.6,cyo:.6,fw:5.6,mlk:3.2,stx:3.2,sbt:4.6,evk:3,sn:5,chl:6,cap:600,mu:2,kz:.8,kt:.75,dis:3,rush:12,koz:0,hold:0,gm:3};if(typeof process!=='undefined'&&process.env&&process.env.BTP)Object.assign(BT,JSON.parse(process.env.BTP));
 const BTV={DS9:7,NXB:7.2,VGR:6.8,RIN:8,FOW:5.8,TTT:5.4,FLW:5.2,CNF:5.6,ISB:5.8,UGI:7.4,KOZ:6.4,STU:6.4,MAP:5.6,GBD:5,POC:6,DIS:5.8,SBT:5.6,EMR:4,EPE:5.6,CYR:5.4,MLK:5.2,TLD:5,STX:5.8,SNK:5.6,DRD:2.6,KRG:6,DVR:5,FON:3.6,CHL:6.4,MYD:5.2,WAI:5,CON:3.4,SNR:5,BAR:7,EEX:5.4};
 // 先触れで、X枚めくったときの(追放できる種類の平均, 4種類以上の割合)
 const BTP=[[0,0],[1,0],[1.7,0],[2.2,0],[2.65,.13],[3,.27],[3.3,.4],[3.55,.52],[3.75,.61],[3.95,.69]];
@@ -5105,7 +5105,7 @@ function btRespond(G,me,q){if(G.act!==me&&G.step==='end'&&!G.stack.length&&gtOn(
  if(G.step==='end'){const sb=O.findIndex(x=>x.k==='SBT'&&x.a==='cast'&&x.m!=='evk');if(sb>=0&&!p.hand.some(c=>c.k==='KOZ')&&cr(G,1-me).length)return AI.why='相手のターンの終わりに、緻密を3/3の飛行として出す',sb}
  return -2}
 const T_=p=>p.t;
-function btMull(G,me,cs){{const n=7-G.P[me].mull,L=cs.filter(isLand),h=k=>cs.some(c=>c.k===k),tr=['MNE','PPL','TWR'].filter(h).length,mp=cs.filter(c=>c.k==='MAP').length,el=cs.filter(c=>'TKS SMY'.includes(c.k)).length,te=cs.filter(c=>c.k==='TEM'||c.k==='LAB').length,ac=cs.filter(c=>c.k==='TLR').length,in_=cs.filter(c=>'DIS CHL KOZ KRG'.includes(c.k)).length;const k=n<=5?L.length>=1:L.length>=(mp?1:2)&&L.length<=5&&(tr+mp>=3||tr+mp>=2&&(ac+el+in_+te)>=1||te>=1&&(el>=1||in_>=1||ac)||L.length>=3&&ac&&in_+el>=1||n===6&&tr+mp+te+ac>=2);AI.why=`土地${L.length}枚(ウルザ${tr}種${mp?`、地図${mp}`:''}${te?`、寺院と迷宮${te}`:''})。`+(k?'大きいマナに届きそうなのでキープ':'動き出しが遅いのでマリガン');return k?0:1}if(bNx(G,me)){const n=7-G.P[me].mull,L=cs.filter(isLand),c=(...k)=>cs.filter(x=>k.includes(x.k)).length,nx=c('NEX'),tr=c('TWR','MNE','PPL'),pw=c('RIN','KRG','UGI'),dg=c('STU','TTT','GBD','KOZ','FLW'),two=nx&&tr?1:0;let k;if(n<=5)k=L.length>=1;else if(L.length<2||L.length>5)k=false;else k=two&&(pw||dg)||c('TOM')&&(pw||dg)||L.length>=3&&(dg>=1||pw>=1)||dg>=2;AI.why=`土地${L.length}枚。`+(k?'大きいマナに届きそうなのでキープ':'動き出しが遅いのでマリガン');return k?0:1}const L=cs.filter(isLand),n=7-G.P[me].mull,h=k=>cs.some(c=>c.k===k),c=(...k)=>cs.filter(x=>k.includes(x.k)).length;const tr=['MNE','PPL','TWR'].filter(h).length,mp=c('MAP'),dig=c('STU','GBD','POC','KOZ'),u=L.some(x=>'ISL OTA'.includes(x.k)),lab=h('LAB')&&cs.some(x=>btBig(x.k)),int=c('DIS','FON','SBT','CYR','SNK','STX','MLK','CHL');let k;if(n<=5)k=L.length>=1;else if(L.length<2)k=L.length===1&&mp>=1&&c('GBD')>=1&&n<7;else if(L.length>5)k=false;else k=BT.mu===2?L.length>=2&&(tr+mp>=2||dig>=1||lab||int>=2):BT.mu===1?tr+mp>=2||lab&&(dig>=1||tr>=1)||u&&(dig>=1||int>=2)||tr+dig>=2&&L.length>=3:tr+mp>=3||tr+mp>=2&&(dig>=1||int>=2||lab)||lab&&(dig>=1||tr>=1)||u&&dig>=1&&int>=1;if(n===6&&L.length>=2&&L.length<=5)k=k||tr+mp+dig>=2;
+function btMull(G,me,cs){{const n=7-G.P[me].mull,L=cs.filter(isLand),h=k=>cs.some(c=>c.k===k),tr=['MNE','PPL','TWR'].filter(h).length,mp=cs.filter(c=>c.k==='MAP').length,el=cs.filter(c=>'TKS SMY'.includes(c.k)).length,te=cs.filter(c=>c.k==='TEM'||c.k==='LAB').length,ac=cs.filter(c=>c.k==='TLR').length,in_=cs.filter(c=>'DIS CHL KOZ KRG'.includes(c.k)).length;const gb=cs.filter(c=>c.k==='GBD').length,lb=h('LAB')&&cs.some(c=>c.k!=='LAB'&&btBig(c.k)),q=tr+mp;const k=gtOn(G)&&BT.gm?(n<=4?L.length>=1:L.length<1||L.length>5?false:n===5?q>=1&&(L.length>=2||mp):L.length>=(mp?1:2)&&(q>=3||q>=2&&(BT.gm>1||ac+in_+te+gb>=1)||(n===6||BT.gm===3)&&q>=1&&lb&&ac+gb>=1)):n<=5?L.length>=1:L.length>=(mp?1:2)&&L.length<=5&&(tr+mp>=3||tr+mp>=2&&(ac+el+in_+te)>=1||te>=1&&(el>=1||in_>=1||ac)||L.length>=3&&ac&&in_+el>=1||n===6&&tr+mp+te+ac>=2);AI.why=`土地${L.length}枚(ウルザ${tr}種${mp?`、地図${mp}`:''}${te?`、寺院と迷宮${te}`:''})。`+(k?'大きいマナに届きそうなのでキープ':'動き出しが遅いのでマリガン');return k?0:1}if(bNx(G,me)){const n=7-G.P[me].mull,L=cs.filter(isLand),c=(...k)=>cs.filter(x=>k.includes(x.k)).length,nx=c('NEX'),tr=c('TWR','MNE','PPL'),pw=c('RIN','KRG','UGI'),dg=c('STU','TTT','GBD','KOZ','FLW'),two=nx&&tr?1:0;let k;if(n<=5)k=L.length>=1;else if(L.length<2||L.length>5)k=false;else k=two&&(pw||dg)||c('TOM')&&(pw||dg)||L.length>=3&&(dg>=1||pw>=1)||dg>=2;AI.why=`土地${L.length}枚。`+(k?'大きいマナに届きそうなのでキープ':'動き出しが遅いのでマリガン');return k?0:1}const L=cs.filter(isLand),n=7-G.P[me].mull,h=k=>cs.some(c=>c.k===k),c=(...k)=>cs.filter(x=>k.includes(x.k)).length;const tr=['MNE','PPL','TWR'].filter(h).length,mp=c('MAP'),dig=c('STU','GBD','POC','KOZ'),u=L.some(x=>'ISL OTA'.includes(x.k)),lab=h('LAB')&&cs.some(x=>btBig(x.k)),int=c('DIS','FON','SBT','CYR','SNK','STX','MLK','CHL');let k;if(n<=5)k=L.length>=1;else if(L.length<2)k=L.length===1&&mp>=1&&c('GBD')>=1&&n<7;else if(L.length>5)k=false;else k=BT.mu===2?L.length>=2&&(tr+mp>=2||dig>=1||lab||int>=2):BT.mu===1?tr+mp>=2||lab&&(dig>=1||tr>=1)||u&&(dig>=1||int>=2)||tr+dig>=2&&L.length>=3:tr+mp>=3||tr+mp>=2&&(dig>=1||int>=2||lab)||lab&&(dig>=1||tr>=1)||u&&dig>=1&&int>=1;if(n===6&&L.length>=2&&L.length<=5)k=k||tr+mp+dig>=2;
  AI.why=`土地${L.length}枚(ウルザ${tr}種${mp?`、地図${mp}`:''})。`+(k?'トロンに届きそうなのでキープ':'トロンが遠いのでマリガン');return k?0:1}
 function aiBt(G,q){const me=q.who,p=G.P[me],C=q.cs||[];
  if(q.k==='NXB'&&q.kind==='pick'){const w={DS9:30,VGR:p.bf.some(c=>c.k==='VGR')?3:12,DVR:9,NXB:p.bf.length&&p.hand.filter(c=>c.k==='NXB').length?7:4,TLR:srcM(G,me).length<6?3:2.4,CHL:1,MAP:1.6,GBD:1.6};let b=-1,v=2;C.forEach((c,i)=>{const x=w[c.k]||2.2;if(x>v){v=x;b=i}});AI.why=b>=0?`${nm(C[b])}を追放して、3/3のコピーにする`:'コピーする札が無い';return b}
@@ -5258,7 +5258,8 @@ function aiAff(G,q){const me=q.who,p=G.P[me];AI.why=null;const O=q.opts,C=q.cs&&
 // ---- モダンの頭(共通)。1手ずつ、値打ちの一番高い手を選ぶ。先読み(deep.js)が、その上でほかの手と比べる
 const MD30=o=>o==='ocul'||o==='ritu',MD31=o=>o==='yawg'||o==='holl',MD32=o=>o==='valk'||o==='shpe',MD28=o=>o==='necro'||o==='omna'||o==='shpe';
 const MDO=new Set(['goryo','blink','uwc','grix']),M26D=new Set(['ubm','jund','zoo','murk']);
-const MDP={bas:2.6,har:1.2,ev:6,sh:1,fg:5,fk:1,iw:3,ag:2,th:0,wp:0,sl:0,ep:0,rm:4,rt:0,py:1,e3:0,sg:0,atk:0,fz:4.4,blk:0,cn:2.4,nw:1,pe:1,wd:12,st:1,rv:6.4,rd:3,rl:2.4,xp:1.5,xo:5,xe:2,xf:2,wk:6,xw:3};if(typeof process!=='undefined'&&process.env&&process.env.MDP)Object.assign(MDP,JSON.parse(process.env.MDP));
+// 海の先駆けで土地が島になる前に、基本土地を先に探す相手
+const MDBS=new Set('grixf grixp grix jund ubm burn holl rakdos yawg'.split(' '));const MDP={rl1:0,rl3:2,ktm:8,bs2:4.5,bas:2.6,har:1.2,ev:6,sh:1,fg:5,fk:1,iw:3,ag:2,th:0,wp:0,sl:0,ep:0,rm:4,rt:0,py:1,e3:0,sg:0,atk:0,fz:4.4,blk:0,cn:2.4,nw:1,pe:1,wd:12,st:1,rv:6.4,rd:3,rl:2.4,xp:1.5,xo:5,xe:2,xf:2,wk:6,xw:3};if(typeof process!=='undefined'&&process.env&&process.env.MDP)Object.assign(MDP,JSON.parse(process.env.MDP));
 // 手札での値打ち(捨てる・送る・弾にするときは低い物から)
 const MDW={EPH:4.6,PFR:7.4,GRY:7,GRB:3,ATR:3.2,FMN:6.2,THO:6,FON:4.6,PRI:6,RID:7.2,SOL:7.4,CON:3.6,MYD:3.6,WRA:5.4,NSB:2.6,HNO:3.4,CLC:6.2,NRS:7.6,DYU:7,OAR:5.4,SLN:4.6,CSC:6,ERO:6,ISO:5.6,JAC:7,TMS:4.6,WLE:7,SPL:4,KTM:7,REL:3.6,NML:5.4,PUS:6.4,TEF:6.6,MOL:4.8,CEP:3,PST:5.6,WOP:5,SEV:4,PHE:6.8,IMP:4,UNE:6.4,PRS:6,FLN:5.6,DMM:5.4,EBN:5.8,OCU:6.2,SNR:4.4,PIE:4,IOK:5.4,PYR:5.6,GDC:6.2,TNR:4.6,MEL:1,VXB:2,STX:4};
 const mdFat=c=>c.k==='ATR'||c.k==='GRB'||c.k==='ARC';
@@ -5273,7 +5274,8 @@ function mdCols(G,me){const p=G.P[me],N={};for(const c of p.hand)if(!isLand(c)&&
 // この色が足されたら、このターンに唱えられるようになる札
 function mdNewC(G,me,m){const p=G.P[me],{H}=mdCols(G,me),n=srcs(G,me,{}).length+1,has=new Set(Object.keys(H).filter(x=>H[x]>0));for(const x of m)has.add(x);return p.hand.filter(c=>!isLand(c)&&!mdFat(c)&&!'FON CON EPH MYD NML SLN OAR'.includes(c.k)&&D[c.k].mv<=n&&!canPay(G,me,cst(G,me,c,D[c.k].cost||{}),cx(c))&&Object.keys(D[c.k].cost||{}).every(x=>!'WUBRG'.includes(x)||has.has(x)))}
 function mdFetC(G,me,k,col){const p=G.P[me];let b=null;for(const t of new Set(p.lib.filter(x=>isLand(x)&&!D[x.k].fetch&&(D[x.k].mana||[]).includes(col)&&!D[x.k].etbt&&D[k].fetch.some(f=>(D[x.k].sub||[]).includes(f))).map(x=>x.k))){const v=mdLand(G,me,t,true)-(D[t].shk?2:0);if(!b||v>b.v)b={k:t,v}}return b}
-function mdLand(G,me,k,now){if(G.oid==='creat'&&k==='DWM'){const n=G.P[me].bf.filter(x=>isMtn(G,x)).length;return n>=3?12:n===2?-1.5:0}const{N,H}=mdCols(G,me),d=D[k],sea=seas(G)&&!d.basic,m=sea?['U']:d.mana||[];let v=0;for(const x in N)if(m.includes(x))v+=N[x]>(H[x]||0)?3.4:.5;v+=m.length*.35;if(now&&MDP.cn&&MDO.has(G.oid)&&!d.fetch&&!d.etbt&&mdNewC(G,me,m).length)v+=MDP.cn;if(MDP.iw&&MDO.has(G.oid)&&(d.sub||[]).includes('島')&&!hasIsle(G,me)&&G.P[1-me].bf.concat(G.P[1-me].gy).some(merf))v-=MDP.iw;if(d.basic)v+=G.P[1-me].bf.some(c=>c.k==='HAR')?3.4:MDP.bas;if(d.fetch){const T=mdFetch(G,me,k,now);v=T?T.v+.3:-2}if((d.etbt||d.shk&&G.P[me].life<=5)&&!sea)v-=now?3:.2;else if(d.shk&&!sea)v-=.5;if(sea&&!d.fetch)v-=1;return v}
+function mdLand(G,me,k,now){return mdLand0(G,me,k,now)+(G.oid==='shpe'?shpL(G,me,k):0)}
+function mdLand0(G,me,k,now){if(G.oid==='creat'&&k==='DWM'){const n=G.P[me].bf.filter(x=>isMtn(G,x)).length;return n>=3?12:n===2?-1.5:0}const{N,H}=mdCols(G,me),d=D[k],sea=seas(G)&&!d.basic,m=sea?['U']:d.mana||[];let v=0;for(const x in N)if(m.includes(x))v+=N[x]>(H[x]||0)?3.4:.5;v+=m.length*.35;if(now&&MDP.cn&&MDO.has(G.oid)&&!d.fetch&&!d.etbt&&mdNewC(G,me,m).length)v+=MDP.cn;if(MDP.iw&&MDO.has(G.oid)&&(d.sub||[]).includes('島')&&!hasIsle(G,me)&&G.P[1-me].bf.concat(G.P[1-me].gy).some(merf))v-=MDP.iw;if(d.basic)v+=G.P[1-me].bf.some(c=>c.k==='HAR')&&!MDBS.has(G.oid)?3.4:MDBS.has(G.oid)?MDP.bs2:MDP.bas;if(d.fetch){const T=mdFetch(G,me,k,now);v=T?T.v+.3:-2}if((d.etbt||d.shk&&G.P[me].life<=5)&&!sea)v-=now?3:.2;else if(d.shk&&!sea)v-=.5;if(sea&&!d.fetch)v-=1;return v}
 function mdFetch(G,me,k,now){const p=G.P[me];let b=null;for(const t of new Set(p.lib.filter(x=>isLand(x)&&!D[x.k].fetch&&D[k].fetch.some(f=>(D[x.k].sub||[]).includes(f))).map(x=>x.k))){const v=mdLand(G,me,t,now);if(!b||v>b.v)b={k:t,v}}return b}
 const mdCheap=(G,me)=>{const n=srcs(G,me,{}).length+1;return G.P[me].hand.some(c=>!isLand(c)&&(D[c.k].mv<=n)&&!'FON CON EPH MYD NML'.includes(c.k))};
 function mdMain(G,me,q){if(G.oid==='creat'||G.oid==='belch')AI.m27=1;const O=q.opts,p=G.P[me],o=G.P[1-me],T=p.t,nL=mdL(G,me),m1=G.step==='main1',R=[];const H=k=>p.hand.filter(c=>c.k===k).length,add=(i,v,w,x)=>{if(i>=0&&v>0)R.push({i,v,w,x})};
@@ -5318,7 +5320,7 @@ function mdMain(G,me,q){if(G.oid==='creat'||G.oid==='belch')AI.m27=1;const O=q.o
    case'DYU':{const nr=p.bf.some(c=>c.k==='NRS'&&!c.noab),g=7-p.hand.length+1-(nr?0:Math.max(0,7-oh));add(i,m1&&nr||!m1||p.land?(nr?17-Math.max(0,p.hand.length-2)*1.2:g>=3?5+g*.6:0):0,nr?'ナーセットがいるので、やり直しで相手の手札は1枚になる':'手札を7枚に戻して、ターンを終える');return}
    case'CSC':add(i,a.m==='kick'?5.4:0,'助言で2枚');return;case'ERO':{const t=opC[0];if(t&&t.v>=4)add(i,4+t.v*.8,`浸食作用で${nm(t.c)}を落とす`,{tid:t.c.id});return}case'ISO':add(i,p.hand.some(c=>'OAR SLN'.includes(c.k))?13:p.hand.some(c=>c.k==='ERO')?8:0,'王笏に詠唱を刻印して、毎ターン相手を黙らせる');return;case'TMS':add(i,T<=3?7:3,'マインド・ストーンで白1点');return;case'OAR':case'SLN':case'SNK':return;
    case'MOL':{const t=mdT(G,me,c=>/[ACE]/.test(df(c).t)&&cmv(c)===(a.x||0))[0];if(t&&t.v>=4.6)add(i,2.6+t.v-(a.x>mana-1?1.6:0),`行進で${nm(t.c)}を追放`,{tid:t.c.id});return}
-   case'KTM':add(i,p.bf.some(c=>c.k==='KTM')?0:12.4,'ケトラモーズ。こちらのターンに墓地や場から追放するたびに1枚引く');return;case'PHE':add(i,T<=2?12.6:9,'フィリアは瞬速・護法。殴ると追放して、すぐ戻せる');return;case'TEF':add(i,opC[0]?10.6:9,'テフェリー。相手は自分のターンにしか唱えられない');return;case'REL':add(i,T<=2||p.bf.some(c=>c.k==='KTM')?5.6:3.4,'遺産を置く。ケトラモーズがいれば引ける');return;
+   case'KTM':add(i,p.bf.some(c=>c.k==='KTM')?0:MDP.ktm,'ケトラモーズ。こちらのターンに墓地や場から追放するたびに1枚引く');return;case'PHE':add(i,T<=2?12.6:9,'フィリアは瞬速・護法。殴ると追放して、すぐ戻せる');return;case'TEF':add(i,opC[0]?10.6:9,'テフェリー。相手は自分のターンにしか唱えられない');return;case'REL':add(i,p.bf.some(c=>c.k==='KTM')?6:T<=2?MDP.rl1:MDP.rl3,'遺産を置く。ケトラモーズがいれば引ける');return;
    case'PUS':{const t=mdT(G,me,c=>isCre(G,c)&&cmv(c)<=(p.left?4:2))[0];if(t&&t.v>=4.4)add(i,3+t.v,`${nm(t.c)}を落とす`,{tid:t.c.id});return}
    case'EPH':{const r=p.bf.find(c=>isCre(G,c)&&(c.k==='ATR'||c.k==='RID'&&p.hand.length<=4));if(r&&mana>=nL-1&&!m1)add(i,r.k==='ATR'?6:3.4,`${nm(r)}を出し直して、もう一度引く`,{tid:r.id});return}
    case'WRA':{const x=a.x||0,E=(p.E||0)+x,L=c=>cmv(c)<=E&&!isLand(c);const g=mdT(G,me,L).reduce((t,z)=>t+z.v,0)-mine.filter(z=>L(z.c)).reduce((t,z)=>t+z.v,0);if(g>=8)add(i,4+g-x*.5,`空の怒り(X=${x})で盤面を流す`);return}
@@ -5875,7 +5877,7 @@ for(const o of['ocul','ritu']){MDO.add(o);M26D.add(o)}
 Object.assign(MDW,{THM:5.6,BRT:7,IFC:5.6,COR:5,FBT:4.8,SLA:6,FLR:5,DRO:5.6,HAR:4,TTT:5});
 const M30={brt:13.6,thm:4,flr:4.4,ocu:0};if(typeof process!=='undefined'&&process.env&&process.env.M30)Object.assign(M30,JSON.parse(process.env.M30));
 const m30T=(G,me)=>enKill(G,me).filter(z=>pt(G,z.c)[1]-z.c.dmg<=2)[0];
-const m30B={OCU:11,SBT:6.4,SCM:5.8,FBT:5.4,DRO:5.2,SLA:4.6,COR:4.8,IFC:4.8,HAR:4},m30S={COR:.8,FBT:.8,IFC:1.6,SLA:1.8,SCM:1.8,DRO:2,HAR:3,SBT:5,OCU:10.4};
+const m30B={OCU:11,SBT:6.4,SCM:5.8,FBT:5.4,DRO:5.2,SLA:4.6,COR:4.8,IFC:4.8,HAR:4},m30S={COR:.8,FBT:.8,IFC:1.6,SLA:1.8,SCM:1.8,DRO:2,HAR:3,SBT:5,OCU:10.4};if(typeof process!=='undefined'&&process.env){if(process.env.M3B)Object.assign(m30B,JSON.parse(process.env.M3B));if(process.env.M3S)Object.assign(m30S,JSON.parse(process.env.M3S))}
 // 1手の値打ち。扱ったら真
 function md30(G,me,a,i,add,X){const o=G.P[1-me],p=G.P[me],k=a.k,T=p.t,{m1,mana,opC}=X;if(a.a!=='cast')return false;const brt=p.bf.some(c=>c.k==='BRT'),cre=p.bf.some(c=>isCre(G,c));
  switch(k){
@@ -5890,6 +5892,7 @@ function md30q(G,q){const me=q.who,p=G.P[me],C=q.cs;
  if(q.kind==='mull'){const n=7-p.mull,L=C.filter(isLand).length,A=G.oid==='ocul'?'DMM PFR THO PUS UNE THM CSD CTS':'BRT COR IFC FBT SLA FLR DRO',a=C.filter(c=>A.split(' ').includes(c.k)).length;const k=n<=5?L>=1:L>=2&&L<=5&&a>=(n===7?2:1)||G.oid==='ocul'&&L===1&&n===7&&a>=5;AI.why=`土地${L}枚、動ける札${a}枚。`+(k?'キープ':'マリガン');return k?0:1}
  if(q.k==='BRTs'){let b=-1,v=1;const w=[];C.forEach((s,i)=>{const lim=(isTok(s)&&!s.tokc?0:cmv(s))+1;for(const c of q.top||[])if(D[c.k].mv<=lim){const g=(m30B[c.k]||4)-(m30S[s.k]===undefined?2.4:m30S[s.k]);if(g>v){v=g;b=i;w[0]=`${nm(s)}を${nm(c)}に替える`}}});AI.why=b<0?'良い取り替えが無いので、生け贄にしない':w[0];return b}
  if(q.k==='BRT'){let b=0;C.forEach((c,i)=>{if((m30B[c.k]||4)>(m30B[C[b].k]||4))b=i});return b}
+ if(q.k==='FLR'&&q.kind==='pick'&&C){const v=c=>m30S[c.k]===undefined?cv(G,c):m30S[c.k];let b=0;C.forEach((c,i)=>{if(v(c)<v(C[b]))b=i});AI.why=`一番安い${nm(C[b])}を弾にする`;return b}
  if(q.k==='UNE'&&q.kind==='target'){let b=0;const v=o=>o.gy?({OCU:8,PFR:6,DMM:3}[o.gy.ok]||1):0;q.opts.forEach((o,i)=>{if(v(o)>v(q.opts[b]))b=i});return b}
  if(q.k==='FAR'&&C){let b=0;C.forEach((c,i)=>{if((MDW[c.k]||4)>(MDW[C[b].k]||4))b=i});return b}
  return undefined}
@@ -5907,17 +5910,19 @@ function md30e(G,me,O,f){const p=G.P[me],o=G.P[1-me];if(G.act===me)return -1;con
 // ---- ヨーグモス医院(yawg)・ホロウワン(holl)。12/31
 for(const o of['yawg','holl']){MDO.add(o);M26D.add(o)}
 Object.assign(MDW,{YAW:9,DHF:6.6,DRI:5.4,YWF:6.4,SRG:6,URO:6.8,CAU:6.6,CUB:7.2,GRI:7.4,MLM:5.4,SPK:5,WLB:5.6,END:5,GSZ:6.6,ABD:6,HLO:6.2,MKO:7,BIQ:6.4,HAC:7,VGV:3,KIV:6,PRO:4,RWL:2,DPH:5,SWR:4.6,FLN:6.6});
-const M31={yl:6,cau:10.4,dri:9.4,gsz:12.8,biq:13,hold:0};if(typeof process!=='undefined'&&process.env&&process.env.M31)Object.assign(M31,JSON.parse(process.env.M31));
+const M31={yl:6,cau:10.4,dri:9.4,gsz:12.8,biq:13,hold:0,mlm:11,ym:1,yf:7,yd:1.5,fs:1,th:1.4,dy:3};if(typeof process!=='undefined'&&process.env&&process.env.M31)Object.assign(M31,JSON.parse(process.env.M31));
 // ヨーグモスの生け贄候補:安い物から
-const ywF=(G,me,src)=>cr(G,me).filter(c=>c!==src).map(c=>({c,v:df(c).und&&!(c.p1>0)?-.6:isTok(c)?1.2+(c.p1||0)*.5:df(c).und?1.6:c.k==='DHF'?(G.P[me].t>=5?2.6:4):c.k==='ARB'||isLand(c)?5:c.k==='BOW'?2.4:cv(G,c)+1})).sort((a,b)=>a.v-b.v);
+const ywF=(G,me,src)=>cr(G,me).filter(c=>c!==src).map(c=>({c,v:df(c).und&&!(c.p1>0)?-.6:isTok(c)?1.2+(c.p1||0)*.5:df(c).und?1.6:c.k==='DHF'?(G.P[me].t>=5?2.6:4):c.k==='ARB'||isLand(c)?5:c.k==='BOW'?2.4:(cv(G,c)+1)*M31.fs})).sort((a,b)=>a.v-b.v);
 // 起動する値打ち:{v,s:生け贄,t:対象}
-function ywEv(G,me,src){const p=G.P[me],F=ywF(G,me,src);if(!F.length||p.life<=2)return null;let b=null;const K=enKill(G,me).filter(z=>pt(G,z.c)[1]-z.c.dmg<=1)[0],thr=n8Thr(G,me),lifeOK=p.life-1>Math.max(M31.yl,thr);
- for(const f of F.slice(0,4)){const und=cr(G,me).find(c=>c!==f.c&&c!==src&&df(c).und&&c.p1===1);const T=K&&(lifeOK||K.v>=5)?{c:K.c,v:K.v}:und?{c:und,v:1.6}:null;const v=(T?T.v:0)+(p.hand.length<7?1.5:.2)-f.v-(lifeOK?.4:3.4);if(!b||v>b.v)b={v,s:f.c,t:T&&T.c}}return b}
+function ywEv(G,me,src){const p=G.P[me],F=ywF(G,me,src);if(!F.length||p.life<=2)return null;let b=null;const thr=n8Thr(G,me),dy=M31.dy&&thr>=p.life-1,lifeOK=dy||p.life-1>Math.max(M31.yl,thr),nF=F.filter(f=>f.v<M31.yf).length;
+ // 何回起動すれば落ちるか。1回あたりの値打ちが一番高い相手を狙う
+ const K=enKill(G,me).map(z=>({c:z.c,n:Math.max(1,pt(G,z.c)[1]-z.c.dmg),v0:z.v})).filter(z=>z.n===1||M31.ym&&z.n<=nF&&p.life-z.n>(dy?1:Math.max(2,M31.yl-2))).map(z=>({c:z.c,v:z.n===1?z.v0:z.v0/z.n*M31.ym})).sort((x,y)=>y.v-x.v)[0];
+ for(const f of F.slice(0,6)){const und=cr(G,me).find(c=>c!==f.c&&c!==src&&df(c).und&&c.p1===1);const T=K&&(lifeOK||K.v>=5)?{c:K.c,v:K.v}:und?{c:und,v:1.6}:null;const v=(T?T.v+(dy?M31.dy:0):0)+(p.hand.length<7?M31.yd:.2)-f.v-(lifeOK?.4:3.4);if(!b||v>b.v)b={v,s:f.c,t:T&&T.c}}return b}
 const ywG={URO:9.4,CUB:9,YWF:5.2,SRG:6,DHF:6.4,END:5,MLM:6,SPK:5.4,ARB:4.4};
 function md31(G,me,a,i,add,X){const o=G.P[1-me],p=G.P[me],k=a.k,T=p.t,{m1,mana,opC}=X,H=k=>p.hand.filter(c=>c.k===k).length;
  if(G.oid==='yawg'){const yw=p.bf.some(c=>yawOn(G,c));
   if(a.a==='land'&&k==='GHO'){add(i,p.hand.some(c=>isLand(c)&&c.k!=='GHO')?20:28,'幽霊街を置く');return true}
-  if(a.a==='act'){if(k==='YAW'){const e=ywEv(G,me,byId(G,a.id));if(e&&e.v>=1.4)add(i,Math.min(17,6+e.v),`ヨーグモスで${nm(e.s)}を生け贄に${e.t?`、${nm(e.t)}に-1/-1カウンター`:''}。1枚引く`,{ys:e.s.id,yt:e.t?e.t.id:-1});return true}
+  if(a.a==='act'){if(k==='YAW'){const e=ywEv(G,me,byId(G,a.id));if(e&&e.v>=M31.th)add(i,Math.min(17,6+e.v),`ヨーグモスで${nm(e.s)}を生け贄に${e.t?`、${nm(e.t)}に-1/-1カウンター`:''}。1枚引く`,{ys:e.s.id,yt:e.t?e.t.id:-1});return true}
    if(k==='CAU'){const y=p.gy.find(z=>z.ok==='YAW'),c=y||o.gy.concat(p.gy).filter(z=>D[z.ok].t.includes('C')&&!(D[z.ok].und&&z.o===me))[0];add(i,c&&cr(G,me).length?(y?15:m1?7:4):0,y?'大釜でヨーグモスを追放。カウンターの乗ったクリーチャーが、その能力を持つ':'大釜で墓地のクリーチャーを追放して、+1/+1カウンター',{gid:c&&c.id});return true}
    if(k==='SPV'){add(i,!m1&&G.dieN>=2&&p.hand.length?4:0,'大霊堂で謀議');return true}if(k==='WLB'){const t=enKill(G,me).filter(z=>pt(G,z.c)[1]-z.c.dmg<=1)[0];if(a.m==='p')add(i,t&&t.v>=3.8?8+t.v*.5:o.life<=p.bf.filter(c=>c.k==='WLB').reduce((s,c)=>s+(c.p1||0),0)?30:0,t?`バリスタの1点で${nm(t.c)}を落とす`:'バリスタで削り切る',t&&t.v>=3.8?{tid:t.c.id}:{pl:1-me});else add(i,!m1&&mana>=4?3:0,'余ったマナでバリスタを育てる');return true}return false}
   if(a.a==='loy'&&k==='GRI'){const t=opC[0],n=p.gy.filter(z=>D[z.ok].t.includes('C')||z.ok==='GRI').length;add(i,a.m==='-5'?(n>=o.life?40:0):a.m==='-2'?(t&&t.v>=5&&ywF(G,me)[0]&&ywF(G,me)[0].v<3?13+t.v*.3:0):12,a.m==='-5'?'グリストで墓地の数だけ削り切る':a.m==='-2'?`グリストで${t?nm(t.c):''}を破壊`:'グリストで昆虫を出す',{tid:t&&t.c.id});return true}
@@ -5926,7 +5931,7 @@ function md31(G,me,a,i,add,X){const o=G.P[1-me],p=G.P[me],k=a.k,T=p.t,{m1,mana,o
    case'YAW':add(i,p.bf.some(c=>c.k==='YAW')?0:17,'ヨーグモス。クリーチャーを1体ずつ生け贄にして、-1/-1カウンターと1枚に替える');return true;
    case'DHF':add(i,T<=2?15:7,'ハーフリングでマナを伸ばす');return true;case'YWF':add(i,yw?12:T<=2?11.6:9,'若き狼。1回は死んでも戻ってくる');return true;
    case'SRG':add(i,yw?12.4:11,'絡み根の霊。速攻で、1回は戻ってくる');return true;case'CUB':add(i,14,'モグラ。土地が1体のクリーチャーになり、クリーチャーのマナが1点増える');return true;
-   case'URO':add(i,m1?14.6:12,'ウロボロイド。毎ターンの戦闘で、全員が大きくなる');return true;case'GRI':add(i,13,'グリストを出す');return true;case'MLM':add(i,11,'モールマン。土地が出るたび1/1');return true;
+   case'URO':add(i,m1?14.6:12,'ウロボロイド。毎ターンの戦闘で、全員が大きくなる');return true;case'GRI':add(i,13,'グリストを出す');return true;case'MLM':{const lh=m1&&!p.land&&p.hand.some(c=>isLand(c)),big=p.hand.some(c=>'YAW GRI URO'.includes(c.k));add(i,lh&&big?0:M31.mlm,'モールマン。土地が出るたび1/1');return true}
    case'SPK':add(i,p.hand.length>=2?9:6,'語り部で探す');return true;case'DRI':add(i,M31.dri+(yw?0:.6),'浚渫機で4枚切削して1枚拾う');return true;case'CAU':add(i,p.bf.some(c=>c.k==='CAU')?3:M31.cau+(p.gy.some(z=>z.ok==='YAW')?4:0),'大釜を置く。墓地を抜きながら育てる');return true;
    case'WLB':add(i,a.x>=2||T<=2&&a.x===1&&!p.hand.some(c=>!isLand(c)&&c.k!=='WLB'&&canPay(G,me,D[c.k].cost||{},cx(c)))?7+a.x*1.1:0,`バリスタ(X=${a.x})`);return true;
    case'GSZ':{const L=p.lib.filter(z=>has(z,'C')&&(D[z.k].col||'').includes('G')&&D[z.k].mv<=a.x).map(z=>z.k).sort((x,y)=>(ywG[y]||4)-(ywG[x]||4))[0];const best=L&&D[L].mv===a.x;add(i,best?(a.x===0?(T<=2?13:2):a.x===1?(yw?10:T<=2?11:5):a.x===2?M31.gsz:a.x===4?14.4:9):0,`頂点(X=${a.x})で${L?CN(L):''}を出す`,{gz:L});return true}
@@ -5976,7 +5981,7 @@ function md31e(G,me,O,f){const p=G.P[me];const y=O.findIndex(o=>o.a==='act'&&o.k
 // ---- イリーシアヴァラクート(valk)・新たな造形(shpe)。12/31
 for(const o of['valk','shpe']){MDO.add(o);M26D.add(o)}
 Object.assign(MDW,{HXI:8.4,MNC:5.4,FRS:6.4,GRZ:5,DIG:6.4,STE:5,ICE:6,GDV:5.4,GSZ:7,SAN:8.4,FEG:6.4,SAH:6.6,ABG:5.4,DS9:1,TLK:6});
-const M32={hxi:17,frs:13,san:22,self:15};if(typeof process!=='undefined'&&process.env&&process.env.M32)Object.assign(M32,JSON.parse(process.env.M32));
+const M32={hxi:17,frs:13,san:22,self:15,fd:24,gb:6};if(typeof process!=='undefined'&&process.env&&process.env.M32)Object.assign(M32,JSON.parse(process.env.M32));
 const vkM=(G,me)=>G.P[me].bf.filter(c=>isMtn(G,c)).length,vkV=(G,me)=>G.P[me].bf.filter(c=>c.k==='VLK'&&!isIsleOnly(G,c)).length;
 const vkMt=k=>(D[k].sub||[]).includes('山');
 // n枚探すとき、何を持ってくるか。返り値:{L:札の並び,d:ヴァラクートの点数}
@@ -6004,7 +6009,7 @@ function md32(G,me,a,i,add,X){const o=G.P[1-me],p=G.P[me],k=a.k,T=p.t,{m1,mana,o
  // ---- 新たな造形
  const art=p.bf.find(c=>has(c,'A')&&c.k!=='DS9'),ds=p.bf.some(c=>c.k==='DS9'),fe=p.bf.some(c=>c.k==='FEG'&&!c.noab),sa=p.bf.find(c=>c.k==='SAH'&&!c.noab);
  if(a.a==='act'&&k==='FDT'){add(i,p.life<=4&&!H('SAN')?6:0,'食物で3点回復');return true}
- if(a.a==='loy'&&k==='SAH'){const t=mdT(G,me)[0];add(i,a.m==='loop'?60:a.m==='-2'?(ds?20:11):8,a.m==='loop'?'サヒーリとフェリダーの無限コンボ':a.m==='-2'?`サヒーリで${ds?'DS9':'オムナス'}をコピーする`:'サヒーリで1点と占術1');return true}
+ if(a.a==='loy'&&k==='SAH'){const sn=p.hand.find(c=>c.k==='SAN'),fd=!art&&!ds&&sn&&!p.bf.some(c=>c.k==='CHL')&&canPay(G,me,D.SAN.cost)&&cr(G,me).filter(c=>c.k!=='OMT').sort((x,y)=>(y.k==='SOL'?1:0)-(x.k==='SOL'?1:0))[0],so=p.bf.find(c=>c.k==='SOL'&&!c.noab),st=so&&opC[0]&&opC[0].v>=5?so:null,om=p.bf.find(c=>c.k==='OMT'),w=ds?p.bf.find(c=>c.k==='DS9'):fd||st||om;add(i,a.m==='loop'?60:a.m==='-2'?(ds?20:fd?M32.fd:st?13:om?11:0):8,a.m==='loop'?'サヒーリとフェリダーの無限コンボ':a.m==='-2'?`サヒーリで${w?nm(w):''}をコピーする`+(fd&&w===fd?'。アーティファクトなので、新たな造形の弾になる':''):'サヒーリで1点と占術1',{sk:w&&w.id});return true}
  if(a.a==='land'&&k==='GBC'){const n=forN(G,me);add(i,n>=3?34+(H('SAN')?6:0):p.hand.some(c=>isLand(c)&&c.k!=='GBC')?20:27,n>=3?'小屋を置いて食物を出す。造形の弾になる':'小屋を置く');return true}
  if(a.a!=='cast')return false;
  switch(k){
@@ -6026,12 +6031,15 @@ function md32q(G,q){const me=q.who,p=G.P[me],C=q.cs,O=q.opts,N=AI.next||{};const
   return undefined}
  if(q.trig&&q.trig.k==='FEG'||q.k==='FEG'){let b=-1,bv=.5;const V={DS9:20,SAH:18,OMT:9,SOL:mdT(G,me,c=>isCre(G,c)).length?8:1,LBD:2,ABG:3,TEF:3};O.forEach((o,i)=>{const c=byId(G,o.id);if(!c||c.c!==me)return;const v=(V[c.k]||0)+(c.k==='SAH'&&(c.used||c.ctr<2)?6:0);if(v>bv){bv=v;b=i}});return b<0&&!q.cancel?0:b}
  if(q.k==='ABG'&&q.kind==='target'){let b=0;const v=o=>{const c=byId(G,o.id);return(df(c).fetch?-9:0)+(isIsleOnly(G,c)?1:0)+(df(c).basic?1:0)-(p.bf.some(x=>x.k==='ABG'&&x.att===c.id)?4:0)-(c.tap?.5:0)};O.forEach((o,i)=>{if(v(o)>v(O[b]))b=i});return b}
- if(q.k==='SAH'&&q.kind==='target'){const i=O.findIndex(o=>byId(G,o.id).k==='DS9');return i>=0?i:0}
+ if(q.k==='SAH'&&q.kind==='target'){const j=O.findIndex(o=>o.id===N.sk);if(j>=0)return j;const i=O.findIndex(o=>byId(G,o.id).k==='DS9');return i>=0?i:0}
  return undefined}
 function md32e(G,me,O,f){const p=G.P[me];if(G.oid!=='valk')return -1;const cy=O.findIndex(o=>o.a==='tcy'&&o.k==='SHT');if(cy>=0&&G.act!==me&&G.step==='end'&&mdL(G,me)>=6&&p.hand.filter(isLand).length>1)return AI.why='余った隠れた茂みをサイクリング',cy;const s=O.findIndex(o=>o.a==='act'&&o.k==='STE');
  if(s>=0&&G.act!==me&&(G.step==='end'||G.step==='blocked'))return AI.why='長老を生け贄に、基本土地',s;
  if(G.step==='end'&&G.act!==me){const hx=p.bf.find(c=>c.k==='HXI'&&!c.noab&&c.dmg<1),i=f('BOL');if(hx&&i>=0){const b=vkPlan(G,me,3);if(b.val>=8)return AI.tid=hx.id,AI.why=`相手のターンの終わりに、稲妻を自分の活性者に。土地を3枚出す`+(b.d?`、ヴァラクートで${b.d}点`:''),i}}
  return -1}
+
+// 新たな造形を持っているときの土地:森を3枚そろえて、小屋で食物を出す
+function shpL(G,me,k){const p=G.P[me];if(!p.hand.some(c=>c.k==='SAN')||p.bf.some(c=>has(c,'A')&&c.k!=='DS9'))return 0;const n=forN(G,me);if(k==='GBC')return n>=3?M32.gb:-3;return n<3&&(D[k].sub||[]).includes('森')?1:0}
 
 // ---- マーフォーク側の簡単な頭(試し打ち用)
 function aiMer(G,q){const me=q.who,p=G.P[me],o=G.P[1-me];AI.why=null;const O=q.opts;const f=(k,m)=>O.findIndex(x=>x.k===k&&(m===undefined||x.m===m));
@@ -6596,7 +6604,7 @@ MOADV.yawg='ヨーグモスが残ると、1点払ってクリーチャーを生�
 MOADV.holl='燃え立つ調査と物あさりで、1〜2ターン目に0マナの虚ろな者4/4、大きくなったアオザメ、復讐蔦が並ぶ。調査はこちらの手札も無作為に3枚捨てさせる。墓地を追放する札と、4/4を戻すバウンスが効く。手札は使える物から先に使っておく。';
 MOADV.valk='山が6つ以上そろうと、山が出るたびに3点が飛んでくる。活性者6/6は、相手が自分で稲妻を撃って土地を3枚出すこともある。海の先駆けが残れば、ヴァラクートも山も島になって止まる。緑4マナの活性者と、イリーシア木立のドライアドを通さない。';
 MOADV.shpe='食物などのアーティファクトを、4マナの新たな造形でDS9に替えてくる。DS9は出たときと毎ターン、4枚めくってパーマネントを全部出す。サヒーリとフェリダーがそろうと、その場で無限コンボ。造形とフェリダーを打ち消すのが一番大事。';
-const VOK=v=>v===VER||v==='7850c1ccbc'||v==='e387f64741'||v==='1229ef7b89'||v==='7352a39ea2'||v==='54a349f4bf';
+const VOK=v=>v===VER||v==='7850c1ccbc'||v==='e387f64741'||v==='1229ef7b89'||v==='7352a39ea2'||v==='54a349f4bf'||v==='5080bff3cd';
 const store={get(k,d){try{const v=localStorage.getItem('sparmo.'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('sparmo.'+k,JSON.stringify(v))}catch(e){}}};
 const OPT=Object.assign({first:'r',games:1,opp:'?',img:'ja',speed:1,think:1900,kn:3,vo:'off',paper:false},store.get('opt',{}));if(!OPT.tv){OPT.tv=1;OPT.think=+OPT.think===900?1900:+OPT.think===350?900:+OPT.think}// 前の初めの設定(1秒)のままの人は、2秒に
 // 12/27 11時の版から:はじめは「画面の中で」。せりふは、男性・女性・文字だけの3つ
